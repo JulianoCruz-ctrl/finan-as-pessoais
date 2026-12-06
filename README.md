@@ -41,6 +41,12 @@ exportação de CSV e importação de extratos bancários em CSV.
   destaques automáticos, exportação CSV e PDF.
 - Tema claro/escuro, ocultar valores (Ctrl+H), desfazer (Ctrl+Z), atalhos de teclado.
 
+## Baixar
+
+A versão mais recente do AppImage fica na página **Releases** deste repositório.
+Cada tag `vX.Y.Z` enviada ao GitHub gera o AppImage automaticamente (GitHub Actions,
+arquivo `.github/workflows/release.yml`), usando as notas de `.github/release-notes.md`.
+
 ## Desenvolvimento
 
 Requer Node.js 18+.
