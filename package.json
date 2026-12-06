@@ -1,0 +1,56 @@
+{
+  "name": "financas-pessoais",
+  "version": "1.1.0",
+  "description": "Gerenciador financeiro pessoal offline: contas, cartões, faturas, salário, orçamentos, metas e relatórios.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --linux AppImage --publish never"
+  },
+  "author": {
+    "name": "Usuário",
+    "email": "usuario@localhost"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "chart.js": "^4.6.1"
+  },
+  "productName": "Finanças Pessoais",
+  "build": {
+    "appId": "br.local.financaspessoais",
+    "productName": "Financas Pessoais",
+    "files": [
+      "main.js",
+      "preload.js",
+      "src/**/*",
+      "build/icon.png",
+      "!src/**/*.map"
+    ],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "icon": "build/icon.png",
+      "category": "Finance",
+      "artifactName": "Financas-Pessoais-${version}-${arch}.AppImage",
+      "desktop": {
+        "entry": {
+          "Name": "Finanças Pessoais",
+          "Comment": "Controle financeiro pessoal offline",
+          "Keywords": "financas;dinheiro;orcamento;cartao;"
+        }
+      },
+      "syncDesktopName": true
+    },
+    "publish": null
+  },
+  "desktopName": "financas-pessoais.desktop"
+}
