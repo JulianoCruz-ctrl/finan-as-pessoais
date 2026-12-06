@@ -1,9 +1,14 @@
-# Gera o AppImage e publica uma Release sempre que uma tag de versão (ex.: v1.2.0) é enviada.
+# Gera o AppImage e publica uma Release sempre que a versão do package.json muda na branch main.
+# A tag (ex.: v1.2.0) é criada automaticamente. Se a Release da versão já existir, nada é feito.
 name: Gerar AppImage
 
 on:
   push:
-    tags: ['v*']
+    branches: [main]
+    paths:
+      - package.json
+      - .github/release-notes.md
+      - .github/workflows/release.yml
   workflow_dispatch:
 
 permissions:
@@ -15,28 +20,41 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Ler versão
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="v$(node -p "require('./package.json').version")"
+          echo "tag=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "A Release $VERSION já existe; nada a fazer."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/setup-node@v4
+        if: steps.v.outputs.exists == 'false'
         with:
           node-version: 22
           cache: npm
 
       - name: Instalar dependências
+        if: steps.v.outputs.exists == 'false'
         run: npm ci
 
       - name: Empacotar AppImage
+        if: steps.v.outputs.exists == 'false'
         run: npx electron-builder --linux AppImage --publish never
 
       - name: Publicar Release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: steps.v.outputs.exists == 'false'
         uses: softprops/action-gh-release@v2
         with:
-          name: Finanças Pessoais ${{ github.ref_name }}
+          tag_name: ${{ steps.v.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          name: Finanças Pessoais ${{ steps.v.outputs.tag }}
           body_path: .github/release-notes.md
           files: dist/*.AppImage
-
-      - name: Guardar AppImage (execução manual)
-        if: ${{ !startsWith(github.ref, 'refs/tags/') }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: appimage
-          path: dist/*.AppImage
+          make_latest: true

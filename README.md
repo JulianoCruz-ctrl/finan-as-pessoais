@@ -44,7 +44,7 @@ exportação de CSV e importação de extratos bancários em CSV.
 ## Baixar
 
 A versão mais recente do AppImage fica na página **Releases** deste repositório.
-Cada tag `vX.Y.Z` enviada ao GitHub gera o AppImage automaticamente (GitHub Actions,
+Quando a versão do `package.json` muda na branch `main`, o AppImage é gerado e publicado automaticamente (GitHub Actions,
 arquivo `.github/workflows/release.yml`), usando as notas de `.github/release-notes.md`.
 
 ## Desenvolvimento
