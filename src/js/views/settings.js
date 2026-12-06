@@ -7,9 +7,33 @@
     title: 'Configurações',
     async render(el) {
       const s = S.data.settings;
-      const info = window.api ? await window.api.info() : { version: '-', dataFile: '-', backupDir: '-' };
-      const backups = window.api ? await window.api.listBackups() : [];
+      const info = await window.api.info();
+      const desk = window.IS_DESKTOP;
+      const cfg = Sync.cfg();
+      let localBackups = [], cloudBackups = [], cloudErr = '';
+      if (desk) { try { localBackups = await window.api.listBackups(); } catch (_) {} }
+      if (Sync.enabled()) { try { cloudBackups = await Sync.listCloudBackups(); } catch (e) { cloudErr = e.message; } }
       const n = S.data.transactions.length;
+      const backupList = (list, src) => list.length
+        ? `<ul class="list">${list.slice(0, 10).map((b) => `<li class="li"><div class="li-main"><b>${esc(b.name)}</b><small>${new Date(b.mtime).toLocaleString('pt-BR')} · ${(b.size / 1024).toFixed(0)} KB</small></div><button class="btn btn-xs" data-restore="${esc(b.name)}" data-src="${src}">Restaurar</button></li>`).join('')}</ul>`
+        : '<p class="muted small">Nenhum backup ainda.</p>';
+      const syncPanel = Sync.enabled() ? `
+            <div class="kv"><span>Situação</span><b id="syncState"></b></div>
+            <div class="kv"><span>Endereço</span><a href="${esc(cfg.url)}" target="_blank" rel="noopener">${esc(cfg.url)}</a></div>
+            <div class="kv"><span>Última sincronização</span><b>${cfg.lastSync ? new Date(cfg.lastSync).toLocaleString('pt-BR') : '—'}</b></div>
+            <div class="btn-wrap">
+              <button class="btn" id="syncNow">⟳ Sincronizar agora</button>
+              <button class="btn btn-danger-ghost" id="syncOff">${desk ? 'Desconectar da nuvem' : 'Sair deste navegador'}</button>
+            </div>
+            ${desk ? '' : '<p class="muted small mt">📱 No celular: abra este mesmo endereço no navegador e use "Adicionar à tela inicial" para ter um ícone como um aplicativo.</p>'}`
+        : `
+            <p class="muted small">Conecte ao seu site na Vercel para usar os mesmos dados no computador, no navegador e no celular. Os dados continuam salvos também neste computador e funcionam sem internet.</p>
+            <form class="form" id="syncForm" autocomplete="off">
+              <div class="field"><label>Endereço do site</label><input name="url" value="${esc(cfg.url || Sync.DEFAULT_URL)}"></div>
+              <div class="field"><label>Senha (APP_PASSWORD da Vercel)</label><input type="password" name="password" autocomplete="current-password"></div>
+              <button class="btn btn-primary" type="submit" id="syncConnect">Conectar</button>
+              <p class="login-err" id="syncErr" hidden></p>
+            </form>`;
       el.innerHTML = `
         <div class="grid-2-panels">
           <section class="panel">
@@ -32,15 +56,21 @@
           </section>
 
           <section class="panel">
+            <div class="panel-head"><h3>☁ Sincronização com a nuvem</h3></div>
+            ${syncPanel}
+          </section>
+
+          <section class="panel">
             <div class="panel-head"><h3>Seus dados</h3></div>
-            <p class="muted small">Tudo fica salvo apenas neste computador, sem internet. Um backup automático é feito a cada dia (os últimos 30 são mantidos).</p>
-            <div class="kv"><span>Arquivo de dados</span><code>${esc(info.dataFile)}</code></div>
-            <div class="kv"><span>Pasta de backups</span><code>${esc(info.backupDir)}</code></div>
-            <div class="kv"><span>Registros</span><b>${n} lançamentos · ${S.data.accounts.length} contas · ${S.data.cards.length} cartões</b></div>
+            <p class="muted small">${desk
+              ? `Os dados ficam salvos neste computador${Sync.enabled() ? ' e são sincronizados com a nuvem' : ''}. Um backup automático é feito a cada dia (os últimos 30 são mantidos).`
+              : 'Os dados ficam na nuvem, com uma cópia neste navegador para funcionar sem internet. A nuvem guarda um backup por dia (últimos 30 dias).'}</p>
+            <div class="kv"><span>${desk ? 'Arquivo de dados' : 'Armazenamento'}</span><code>${esc(info.dataFile)}</code></div>
+            <div class="kv"><span>${desk ? 'Pasta de backups' : 'Backups'}</span><code>${esc(info.backupDir)}</code></div>
+            <div class="kv"><span>Registros</span><b>${n} lançamentos · ${S.data.accounts.length} contas · ${S.data.cards.length} cartões · ${(S.data.investments || []).length} investimentos</b></div>
             <div class="btn-wrap">
-              <button class="btn" id="openFolder">📂 Abrir pasta de dados</button>
-              <button class="btn" id="backupNow">💾 Fazer backup agora</button>
-              <button class="btn" id="exportJson">⬇ Exportar backup (.json)</button>
+              ${desk ? '<button class="btn" id="openFolder">📂 Abrir pasta de dados</button><button class="btn" id="backupNow">💾 Fazer backup agora</button>' : ''}
+              <button class="btn" id="exportJson">⬇ ${desk ? 'Exportar' : 'Baixar'} backup (.json)</button>
               <button class="btn" id="importJson">⬆ Restaurar de arquivo (.json)</button>
               <button class="btn" id="exportCsv">⬇ Exportar todos os lançamentos (.csv)</button>
               <button class="btn" id="importCsv">⬆ Importar extrato bancário (.csv)</button>
@@ -49,7 +79,8 @@
 
           <section class="panel">
             <div class="panel-head"><h3>Backups automáticos</h3></div>
-            ${backups.length ? `<ul class="list">${backups.slice(0, 10).map((b) => `<li class="li"><div class="li-main"><b>${esc(b.name)}</b><small>${new Date(b.mtime).toLocaleString('pt-BR')} · ${(b.size / 1024).toFixed(0)} KB</small></div><button class="btn btn-xs" data-restore="${esc(b.name)}">Restaurar</button></li>`).join('')}</ul>` : '<p class="muted">Nenhum backup ainda.</p>'}
+            ${desk ? `<h4>💻 Neste computador</h4>${backupList(localBackups, 'local')}` : ''}
+            ${Sync.enabled() ? `<h4>☁ Na nuvem</h4>${cloudErr ? `<p class="muted small">Não foi possível listar: ${esc(cloudErr)}</p>` : backupList(cloudBackups, 'cloud')}` : ''}
           </section>
 
           <section class="panel">
@@ -89,9 +120,37 @@
         App.applyTheme();
         S.commit();
       });
-      const backup = async () => window.api.backupNow(JSON.stringify(S.data));
-      el.querySelector('#openFolder').addEventListener('click', () => window.api.openDataFolder());
-      el.querySelector('#backupNow').addEventListener('click', async () => { const p = await backup(); UI.toast(p ? 'Backup criado.' : 'Falha no backup.', { type: p ? 'success' : 'error' }); App.render(); });
+      const backup = async () => (desk ? window.api.backupNow(JSON.stringify(S.data)) : null);
+      const st = el.querySelector('#syncState');
+      if (st) st.textContent = document.querySelector('#syncStatus span:last-child')?.textContent || '';
+      el.querySelector('#syncNow')?.addEventListener('click', async () => { await Sync.syncNow(); UI.toast(Sync.status() === 'ok' ? 'Sincronizado.' : Sync.lastError() || 'Não foi possível sincronizar.', { type: Sync.status() === 'ok' ? 'success' : 'warning' }); App.render(); });
+      el.querySelector('#syncOff')?.addEventListener('click', async () => {
+        const ok = await UI.confirm({ title: desk ? 'Desconectar da nuvem' : 'Sair deste navegador', okLabel: desk ? 'Desconectar' : 'Sair',
+          message: desk ? 'Os dados continuam neste computador, mas deixam de ser sincronizados. Você pode conectar de novo quando quiser.' : 'A cópia local deste navegador será apagada. Seus dados continuam na nuvem.' });
+        if (!ok) return;
+        if (Sync.cfg().dirty) await Sync.syncNow();
+        Sync.logout();
+        if (!desk) { window.api.clearCache(); location.reload(); return; }
+        App.render();
+      });
+      el.querySelector('#syncForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const f = e.target;
+        const btn = f.querySelector('#syncConnect');
+        const err = f.querySelector('#syncErr');
+        btn.disabled = true; btn.textContent = 'Conectando…'; err.hidden = true;
+        try {
+          await Sync.login(f.url.value, f.password.value);
+          Sync.start();
+          UI.toast('Conectado à nuvem.', { type: 'success' });
+          App.render();
+        } catch (ex) {
+          err.textContent = ex.message; err.hidden = false;
+          btn.disabled = false; btn.textContent = 'Conectar';
+        }
+      });
+      el.querySelector('#openFolder')?.addEventListener('click', () => window.api.openDataFolder());
+      el.querySelector('#backupNow')?.addEventListener('click', async () => { const p = await backup(); UI.toast(p ? 'Backup criado.' : 'Falha no backup.', { type: p ? 'success' : 'error' }); App.render(); });
       el.querySelector('#exportJson').addEventListener('click', async () => {
         const p = await window.api.exportText(JSON.stringify(S.data, null, 2), `financas-backup-${D.today()}.json`, [{ name: 'JSON', extensions: ['json'] }]);
         if (p) UI.toast('Backup exportado.', { type: 'success' });
@@ -111,9 +170,11 @@
       el.querySelector('#exportCsv').addEventListener('click', () => Views.exportCSV([...S.data.transactions].sort((a, b) => (a.date < b.date ? -1 : 1))));
       el.querySelector('#importCsv').addEventListener('click', () => Views.importCSV());
       el.querySelectorAll('[data-restore]').forEach((b) => b.addEventListener('click', async () => {
-        if (!(await UI.confirm({ title: 'Restaurar backup', danger: true, okLabel: 'Restaurar', message: `Restaurar <b>${esc(b.dataset.restore)}</b>? Os dados atuais serão substituídos (um backup deles é feito antes).` }))) return;
+        if (!(await UI.confirm({ title: 'Restaurar backup', danger: true, okLabel: 'Restaurar', message: `Restaurar <b>${esc(b.dataset.restore)}</b>? Os dados atuais serão substituídos${desk ? ' (um backup deles é feito antes)' : ''}.` }))) return;
         await backup();
-        const data = await window.api.readBackup(b.dataset.restore);
+        let data;
+        try { data = b.dataset.src === 'cloud' ? await Sync.readCloudBackup(b.dataset.restore) : await window.api.readBackup(b.dataset.restore); }
+        catch (e) { UI.toast('Não foi possível ler o backup: ' + e.message, { type: 'error' }); return; }
         S.replaceAll(data);
         App.applyTheme();
         UI.toast('Backup restaurado.', { type: 'success', action: () => S.undo() });

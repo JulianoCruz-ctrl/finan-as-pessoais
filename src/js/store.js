@@ -81,7 +81,7 @@
         S.data = base;
       }
       S.reindex();
-      S.generateRecurrings();
+      return S.generateRecurrings();
     },
     reindex() {
       S._cat = new Map(S.data.categories.map((c) => [c.id, c]));
@@ -100,6 +100,7 @@
     },
     scheduleSave() {
       dirty = true;
+      if (window.Sync) Sync.markDirty();
       clearTimeout(saveTimer);
       saveTimer = setTimeout(S.flush, 400);
     },
@@ -123,6 +124,9 @@
     snapshot(label) {
       undoStack.push({ label, json: JSON.stringify(S.data) });
       if (undoStack.length > 20) undoStack.shift();
+    },
+    clearUndo() {
+      undoStack = [];
     },
     canUndo() {
       return undoStack.length > 0;

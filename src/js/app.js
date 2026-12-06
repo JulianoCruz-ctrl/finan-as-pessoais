@@ -24,7 +24,7 @@
     async start() {
       let raw = null;
       try { raw = window.api ? await window.api.load() : null; } catch (e) { console.error(e); }
-      S.init(raw);
+      const generated = Sync.quiet(() => S.init(raw));
       M.hidden = !!S.data.settings.hideValues;
       App.applyTheme();
       App.buildNav();
@@ -41,7 +41,16 @@
         }
       }, 60000);
       App.render();
-      if (!S.data.settings.onboarded && !S.data.accounts.length) setTimeout(() => App.onboarding(), 300);
+      // nuvem: no navegador é obrigatório entrar; no computador é opcional (Configurações)
+      if (!window.IS_DESKTOP && !Sync.enabled()) {
+        await Sync.showLogin();
+      } else if (Sync.enabled()) {
+        await Promise.race([Sync.syncNow(), new Promise((r) => setTimeout(r, 8000))]);
+      }
+      if (generated) Sync.markDirty();
+      Sync.start();
+      App.render();
+      if (!S.data.settings.onboarded && !S.data.accounts.length && !UI.hasModal()) setTimeout(() => App.onboarding(), 300);
     },
 
     applyTheme() {
@@ -57,7 +66,14 @@
         const b = e.target.closest('[data-view]');
         if (b) App.go(b.dataset.view);
       });
-      document.querySelector('#quickAdd').addEventListener('click', () => F.transaction());
+      document.querySelector('#quickAdd').addEventListener('click', () => { App.closeMenu(); F.transaction(); });
+      document.querySelector('#fab').addEventListener('click', () => F.transaction());
+      document.querySelector('#menuBtn').addEventListener('click', () => document.body.classList.toggle('nav-open'));
+      document.querySelector('#navBackdrop').addEventListener('click', App.closeMenu);
+      document.querySelector('#syncStatus').addEventListener('click', () => {
+        if (Sync.enabled() && ['conflict', 'error', 'offline'].includes(Sync.status())) Sync.syncNow();
+        else App.go('settings');
+      });
       document.querySelector('#toggleHide').addEventListener('click', App.toggleHidden);
       document.querySelector('#toggleTheme').addEventListener('click', () => {
         S.data.settings.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -71,8 +87,13 @@
       App.render();
     },
 
+    closeMenu() {
+      document.body.classList.remove('nav-open');
+    },
+
     go(view) {
       if (!Views[view]) return;
+      App.closeMenu();
       App.current = view;
       document.querySelector('#view').scrollTop = 0;
       App.render();

@@ -5,13 +5,52 @@ Aplicativo desktop offline para controle financeiro pessoal no Linux (AppImage).
 ## Como usar o AppImage
 
 ```bash
-chmod +x Financas-Pessoais-1.1.0-x86_64.AppImage
-./Financas-Pessoais-1.1.0-x86_64.AppImage
+chmod +x Financas-Pessoais-1.2.0-x86_64.AppImage
+./Financas-Pessoais-1.2.0-x86_64.AppImage
 ```
 
 Se aparecer um erro sobre FUSE (comum no Ubuntu 22.04+), instale `libfuse2`
 (`sudo apt install libfuse2` ou, no Ubuntu 24.04, `sudo apt install libfuse2t64`)
 ou rode com `--appimage-extract-and-run`.
+
+## Versão web (Vercel) e sincronização
+
+O mesmo app roda no navegador (computador e celular) a partir da Vercel, com os dados guardados na nuvem
+num banco **Upstash Redis** e protegidos por senha. O app do computador pode sincronizar com essa nuvem.
+
+### Configurar na Vercel (uma vez)
+
+1. Importe este repositório na Vercel (o arquivo `vercel.json` já define tudo: site em `src/`, API em `api/`).
+2. Na aba **Storage** do projeto, crie/conecte um banco **Upstash for Redis** (plano gratuito).
+   Isso cria as variáveis `KV_REST_API_URL` e `KV_REST_API_TOKEN`.
+3. Em **Settings → Environment Variables**, crie `APP_PASSWORD` com a senha que você usará para entrar.
+4. Faça um novo deploy (**Deployments → ⋯ → Redeploy**).
+5. Abra o endereço do site: ele pede a senha. Em `/api/status` dá para conferir se banco e senha estão configurados.
+
+### Conectar o app do computador
+
+Em **Configurações → Sincronização com a nuvem**, informe o endereço do site e a senha.
+Na primeira conexão, os dados do computador são enviados para a nuvem (se ela estiver vazia).
+
+### Como a sincronização funciona
+
+- Cada dispositivo guarda uma cópia local (arquivo no computador, armazenamento do navegador) e funciona offline.
+- Toda alteração é enviada para a nuvem; os outros dispositivos baixam a versão nova ao abrir, ao voltar
+  para a janela e a cada minuto.
+- Se o mesmo dado mudou em dois lugares antes de sincronizar, o app pergunta qual versão manter e
+  guarda a outra como backup.
+- A nuvem guarda um backup por dia (últimos 30 dias), listado em **Configurações**.
+- Trocar `APP_PASSWORD` na Vercel desconecta todos os dispositivos.
+
+### API
+
+| Rota | Uso |
+|---|---|
+| `GET /api/status` | situação da configuração (sem segredos) |
+| `POST /api/login` | `{ password }` → `{ token }` (10 tentativas erradas bloqueiam o IP por 15 min) |
+| `GET /api/data` | dados atuais (`?since=REV` responde só se mudou) |
+| `PUT /api/data` | `{ baseRev, data, force }` grava; responde 409 se a nuvem mudou |
+| `GET /api/backups` | lista backups diários (`?date=AAAA-MM-DD` baixa um) |
 
 ## Onde ficam os dados
 
@@ -59,6 +98,10 @@ npm run dist         # gera o AppImage em dist/
 
 Estrutura:
 
+- `api/` — funções da API na Vercel (login, dados, backups)
+- `vercel.json` — configuração do site na Vercel
+- `src/js/sync.js` — sincronização com a nuvem
+- `src/js/platform-web.js` — adaptação para rodar no navegador
 - `main.js` — processo principal (janela, salvamento em disco, backups, diálogos, PDF)
 - `preload.js` — ponte segura entre a interface e o sistema
 - `src/js/store.js` — modelo de dados e regras financeiras (faturas, parcelas, recorrências…)
@@ -68,5 +111,6 @@ Estrutura:
 
 ## Histórico de versões
 
+- **1.2.0** — versão web na Vercel, sincronização na nuvem com senha, layout para celular.
 - **1.1.0** — nova aba Investimentos; patrimônio total no painel; aportes nos relatórios.
 - **1.0.0** — primeira versão.
