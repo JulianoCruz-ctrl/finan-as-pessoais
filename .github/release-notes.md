@@ -1,14 +1,14 @@
-## Finanças Pessoais 1.2.0
+## Finanças Pessoais 1.3.0 — novo visual
 
 ### Novidades
-- **Versão web**: o app agora também roda no navegador (computador e celular), publicado na Vercel
-- **Sincronização na nuvem**: dados guardados num banco Upstash Redis, protegidos por senha (`APP_PASSWORD`)
-- O app do computador pode se conectar à nuvem em **Configurações → Sincronização com a nuvem**
-- Funciona sem internet: as alterações ficam guardadas e são enviadas quando a conexão volta
-- Se o mesmo dado mudar em dois lugares, o app pergunta qual versão manter (a outra vira backup)
-- Backups diários na nuvem (30 dias), com restauração pelas Configurações
-- Layout adaptado para celular, com menu lateral e botão flutuante de novo lançamento
-- Pode ser adicionado à tela inicial do celular como aplicativo
+- Interface no **estilo de Matheus Mongarde** (ZapFlow OS, MIT), aplicado com a skill *estilo-mongarde*
+- Menu lateral flutuante, que recolhe para só ícones (botão na borda) e vira gaveta no celular
+- Barra de cima com tema claro/escuro em pílula, ocultar valores, sincronizar e botão **Novo lançamento**
+- Painel redesenhado: cartões com seta, indicadores e medidores de vidro com acento coral
+  (orçamento do mês, despesas por mês e contas em dia)
+- Ícones Lucide em todo o app no lugar dos emojis; nova escolha de ícones para categorias e metas
+- Fonte Plus Jakarta Sans embutida (funciona offline)
+- Tudo continua igual por dentro: dados, sincronização com a nuvem e versão web na Vercel
 
 ### Como instalar no computador
 Baixe o `.AppImage` abaixo e abra com o AppImageLauncher (**Integrate and run**).

@@ -4,15 +4,15 @@
 
   // Tipos (ordem fixa = ordem das cores na alocação)
   const INV_TYPES = {
-    tesouro: { label: 'Tesouro Direto', icon: '🏛️', color: '#2a78d6' },
-    rendafixa: { label: 'CDB / LCI / LCA', icon: '🏦', color: '#1baf7a' },
-    acoes: { label: 'Ações', icon: '📈', color: '#eb6834' },
-    fii: { label: 'Fundos imobiliários', icon: '🏢', color: '#eda100' },
-    etf: { label: 'ETFs / BDRs', icon: '🌎', color: '#6250d6' },
-    fundos: { label: 'Fundos de investimento', icon: '💼', color: '#e87ba4' },
-    previdencia: { label: 'Previdência', icon: '🧓', color: '#0ca30c' },
-    cripto: { label: 'Criptomoedas', icon: '🪙', color: '#e34948' },
-    outros: { label: 'Outros', icon: '📦', color: '#898781' },
+    tesouro: { label: 'Tesouro Direto', icon: 'landmark', color: '#2a78d6' },
+    rendafixa: { label: 'CDB / LCI / LCA', icon: 'badge-percent', color: '#1baf7a' },
+    acoes: { label: 'Ações', icon: 'trending-up', color: '#eb6834' },
+    fii: { label: 'Fundos imobiliários', icon: 'building-2', color: '#eda100' },
+    etf: { label: 'ETFs / BDRs', icon: 'globe', color: '#6250d6' },
+    fundos: { label: 'Fundos de investimento', icon: 'briefcase', color: '#e87ba4' },
+    previdencia: { label: 'Previdência', icon: 'hourglass', color: '#0ca30c' },
+    cripto: { label: 'Criptomoedas', icon: 'circle-dollar-sign', color: '#e34948' },
+    outros: { label: 'Outros', icon: 'package', color: '#898781' },
   };
 
   const TESOURO_TITLES = [
@@ -27,10 +27,10 @@
   ];
 
   const KIND = {
-    buy: { label: 'Aporte', icon: '➕' },
-    sell: { label: 'Resgate', icon: '➖' },
-    income: { label: 'Rendimento recebido', icon: '💰' },
-    value: { label: 'Atualização de valor', icon: '🔄' },
+    buy: { label: 'Aporte', icon: 'plus' },
+    sell: { label: 'Resgate', icon: 'minus' },
+    income: { label: 'Rendimento recebido', icon: 'hand-coins' },
+    value: { label: 'Atualização de valor', icon: 'refresh-cw' },
   };
 
   let seq = 0;
@@ -214,8 +214,8 @@
 
     transferLabel(t) {
       const inv = t.investmentId ? S.inv(t.investmentId) : null;
-      const from = t.accountId ? S.acc(t.accountId)?.name || '?' : inv ? '📈 ' + inv.name : '?';
-      const to = t.toAccountId ? S.acc(t.toAccountId)?.name || '?' : inv ? '📈 ' + inv.name : '?';
+      const from = t.accountId ? S.acc(t.accountId)?.name || '?' : inv ? inv.name : '?';
+      const to = t.toAccountId ? S.acc(t.toAccountId)?.name || '?' : inv ? inv.name : '?';
       return `${from} → ${to}`;
     },
   });

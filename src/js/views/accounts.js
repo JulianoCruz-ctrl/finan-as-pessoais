@@ -27,7 +27,7 @@
           const bal = S.accountBalance(a.id);
           const pend = S.accountPending(a.id, monthEnd);
           return `<div class="acc-card ${a.archived ? 'archived' : ''}" style="--c:${a.color}">
-            <div class="acc-top"><span class="acc-icon">${a.type === 'carteira' ? '👛' : a.type === 'poupanca' ? '🐷' : a.type === 'investimento' ? '📈' : '🏦'}</span>
+            <div class="acc-top"><span class="acc-icon">${Icon(a.type === 'carteira' ? 'wallet' : a.type === 'poupanca' ? 'piggy-bank' : a.type === 'investimento' ? 'trending-up' : 'landmark', 20)}</span>
               <div><b>${esc(a.name)}</b><small>${esc(S.ACCOUNT_TYPES[a.type] || '')}${a.archived ? ' · arquivada' : ''}${a.includeInTotal === false ? ' · fora do total' : ''}</small></div></div>
             <div class="acc-bal ${bal < 0 ? 'neg' : ''}">${M.fmt(bal)}</div>
             <div class="acc-pend">

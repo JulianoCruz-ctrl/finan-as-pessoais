@@ -131,7 +131,7 @@
               <label><input type="radio" name="scope" value="future"><span>Esta e as próximas</span></label>
               <label><input type="radio" name="scope" value="all"><span>Todas</span></label>
             </div></div>` : ''}
-          ${editing && editing.recurringId ? `<p class="hint">🔁 Lançamento gerado por uma recorrência. Para mudar todos os meses, edite em <b>Recorrentes</b>.</p>` : ''}
+          ${editing && editing.recurringId ? `<p class="hint">${Icon('repeat', 13)} Lançamento gerado por uma recorrência. Para mudar todos os meses, edite em <b>Recorrentes</b>.</p>` : ''}
         </form>`;
 
       const footer = `
@@ -523,7 +523,7 @@
 
     // ---------------- CATEGORIA ----------------
     category({ id, type } = {}) {
-      const c = id ? S.cat(id) : { name: '', type: type || 'expense', icon: '📦', color: S.EXTRA_COLORS[S.data.categories.length % S.EXTRA_COLORS.length] };
+      const c = id ? S.cat(id) : { name: '', type: type || 'expense', icon: 'package', color: S.EXTRA_COLORS[S.data.categories.length % S.EXTRA_COLORS.length] };
       UI.modal({
         title: id ? 'Editar categoria' : 'Nova categoria',
         body: `<form class="form" id="catForm">
@@ -552,8 +552,8 @@
     budget({ id } = {}) {
       const b = id ? S.data.budgets.find((x) => x.id === id) : { categoryId: '', amount: '' };
       const used = new Set(S.data.budgets.filter((x) => x.id !== id).map((x) => x.categoryId || ''));
-      const opts = [`<option value="" ${used.has('') ? 'disabled' : ''}>🧮 Gasto total do mês (geral)</option>`]
-        .concat(S.categories('expense').map((c) => `<option value="${c.id}" ${c.id === b.categoryId ? 'selected' : ''} ${used.has(c.id) ? 'disabled' : ''}>${esc(c.icon + ' ' + c.name)}</option>`)).join('');
+      const opts = [`<option value="" ${used.has('') ? 'disabled' : ''}>Gasto total do mês (geral)</option>`]
+        .concat(S.categories('expense').map((c) => `<option value="${c.id}" ${c.id === b.categoryId ? 'selected' : ''} ${used.has(c.id) ? 'disabled' : ''}>${esc(S.catText(c))}</option>`)).join('');
       UI.modal({
         title: id ? 'Editar orçamento' : 'Novo orçamento mensal',
         body: `<form class="form" id="budForm">
@@ -586,7 +586,7 @@
 
     // ---------------- META ----------------
     goal({ id } = {}) {
-      const g = id ? S.data.goals.find((x) => x.id === id) : { name: '', target: '', deadline: '', icon: '🐷', color: S.EXTRA_COLORS[S.data.goals.length % 8] };
+      const g = id ? S.data.goals.find((x) => x.id === id) : { name: '', target: '', deadline: '', icon: 'piggy-bank', color: S.EXTRA_COLORS[S.data.goals.length % 8] };
       UI.modal({
         title: id ? 'Editar meta' : 'Nova meta',
         body: `<form class="form" id="goalForm">

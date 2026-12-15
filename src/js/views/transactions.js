@@ -80,7 +80,7 @@
         </div>
 
         <div class="filters">
-          <div class="search"><span>🔎</span><input id="txSearch" placeholder="Buscar descrição, valor, etiqueta… (Ctrl+F)" value="${esc(state.search)}"></div>
+          <div class="search">${Icon('search', 16)}<input id="txSearch" placeholder="Buscar descrição, valor, etiqueta… (Ctrl+F)" value="${esc(state.search)}"></div>
           <select id="fType">
             <option value="all">Todos os tipos</option>
             <option value="expense" ${state.type === 'expense' ? 'selected' : ''}>Despesas</option>
@@ -88,8 +88,8 @@
             <option value="transfer" ${state.type === 'transfer' ? 'selected' : ''}>Transferências / faturas</option>
           </select>
           <select id="fCat"><option value="">Todas as categorias</option>
-            <optgroup label="Despesas">${S.categories('expense').map((c) => `<option value="${c.id}" ${state.categoryId === c.id ? 'selected' : ''}>${esc(c.icon + ' ' + c.name)}</option>`).join('')}</optgroup>
-            <optgroup label="Receitas">${S.categories('income').map((c) => `<option value="${c.id}" ${state.categoryId === c.id ? 'selected' : ''}>${esc(c.icon + ' ' + c.name)}</option>`).join('')}</optgroup>
+            <optgroup label="Despesas">${S.categories('expense').map((c) => `<option value="${c.id}" ${state.categoryId === c.id ? 'selected' : ''}>${esc(S.catText(c))}</option>`).join('')}</optgroup>
+            <optgroup label="Receitas">${S.categories('income').map((c) => `<option value="${c.id}" ${state.categoryId === c.id ? 'selected' : ''}>${esc(S.catText(c))}</option>`).join('')}</optgroup>
           </select>
           <select id="fAcc">${UI.accountOptions(state.accountId, { cards: true, emptyLabel: 'Todas as contas e cartões', includeArchived: true })}</select>
           <select id="fStatus">
@@ -119,7 +119,7 @@
           <b>${state.selected.size} selecionado(s)</b>
           <button class="btn btn-sm" id="bPaid">Marcar como pago</button>
           <button class="btn btn-sm" id="bUnpaid">Marcar como pendente</button>
-          <select id="bCat" class="sm"><option value="">Mudar categoria…</option>${S.categories().map((c) => `<option value="${c.id}">${esc(c.icon + ' ' + c.name)} (${c.type === 'income' ? 'receita' : 'despesa'})</option>`).join('')}</select>
+          <select id="bCat" class="sm"><option value="">Mudar categoria…</option>${S.categories().map((c) => `<option value="${c.id}">${esc(S.catText(c))} (${c.type === 'income' ? 'receita' : 'despesa'})</option>`).join('')}</select>
           <button class="btn btn-sm btn-danger" id="bDel">Excluir</button>
           <button class="btn btn-sm btn-ghost" id="bNone">Limpar seleção</button>
         </div>` : ''}

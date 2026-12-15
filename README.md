@@ -5,8 +5,8 @@ Aplicativo desktop offline para controle financeiro pessoal no Linux (AppImage).
 ## Como usar o AppImage
 
 ```bash
-chmod +x Financas-Pessoais-1.2.0-x86_64.AppImage
-./Financas-Pessoais-1.2.0-x86_64.AppImage
+chmod +x Financas-Pessoais-1.3.0-x86_64.AppImage
+./Financas-Pessoais-1.3.0-x86_64.AppImage
 ```
 
 Se aparecer um erro sobre FUSE (comum no Ubuntu 22.04+), instale `libfuse2`
@@ -80,6 +80,14 @@ exportação de CSV e importação de extratos bancários em CSV.
   destaques automáticos, exportação CSV e PDF.
 - Tema claro/escuro, ocultar valores (Ctrl+H), desfazer (Ctrl+Z), atalhos de teclado.
 
+## Visual
+
+Interface no **estilo de [Matheus Mongarde](https://github.com/matheusmongarde)** ([ZapFlow OS](https://github.com/matheusmongarde/zapflow), licença MIT),
+aplicado com a skill [estilo-mongarde](https://github.com/xCONEx/estilo-mongarde), que fica instalada em
+`.claude/skills/estilo-mongarde` para o Claude Code usar neste projeto. Os arquivos do estilo estão em
+`src/vendor/mongarde/` com o aviso de licença (`LICENSE-ZapFlow.txt`). Ícones [Lucide](https://lucide.dev) (ISC),
+fontes Plus Jakarta Sans e IBM Plex Mono (SIL OFL), todos servidos localmente.
+
 ## Baixar
 
 A versão mais recente do AppImage fica na página **Releases** deste repositório.
@@ -111,6 +119,7 @@ Estrutura:
 
 ## Histórico de versões
 
+- **1.3.0** — novo visual (estilo Mongarde): menu lateral flutuante e recolhível, cartões bento, medidores de vidro, ícones Lucide, tema claro/escuro na barra de cima.
 - **1.2.0** — versão web na Vercel, sincronização na nuvem com senha, layout para celular.
 - **1.1.0** — nova aba Investimentos; patrimônio total no painel; aportes nos relatórios.
 - **1.0.0** — primeira versão.

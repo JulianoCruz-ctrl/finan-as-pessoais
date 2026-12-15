@@ -1,7 +1,7 @@
 // Camada de plataforma para o navegador.
 // No app do computador (Electron) o preload já define window.api; aqui criamos o equivalente web.
 (function () {
-  window.APP_VERSION = '1.2.0';
+  window.APP_VERSION = '1.3.0';
   window.IS_DESKTOP = !!window.api;
   if (window.api) return;
 

@@ -8,6 +8,10 @@
   }
 
   function theme() {
+    if (window.Chart) {
+      Chart.defaults.font.family = css('--fonte-texto') || 'system-ui';
+      Chart.defaults.font.size = 11.5;
+    }
     return {
       text: css('--text-secondary'),
       muted: css('--text-muted'),
@@ -42,7 +46,7 @@
           borderColor: th.grid,
           borderWidth: 1,
           padding: 10,
-          cornerRadius: 8,
+          cornerRadius: 12,
           boxPadding: 4,
           usePointStyle: true,
           callbacks: money ? { label: (c) => ` ${c.dataset.label ? c.dataset.label + ': ' : ''}${M.fmt(c.parsed.y ?? c.parsed)}` } : {},
@@ -95,9 +99,9 @@
             data: s.data,
             backgroundColor: s.color,
             hoverBackgroundColor: s.color,
-            borderRadius: 4,
+            borderRadius: 6,
             borderSkipped: 'start',
-            maxBarThickness: 22,
+            maxBarThickness: 16,
             categoryPercentage: 0.7,
             barPercentage: 0.85,
             borderColor: th.surface,

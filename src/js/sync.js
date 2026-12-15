@@ -165,12 +165,12 @@
     return new Promise((resolve) => {
       const when = srv.updatedAt ? new Date(srv.updatedAt).toLocaleString('pt-BR') : '—';
       const m = UI.modal({
-        title: '⚠ Conflito de sincronização',
+        title: `${Icon('alert-triangle', 18)} Conflito de sincronização`,
         body: `<p class="confirm-msg">Você alterou dados <b>neste dispositivo</b> enquanto a <b>nuvem</b> também foi alterada em outro lugar (última alteração na nuvem: ${esc(when)}).</p>
           <p class="confirm-msg">Escolha qual versão manter. A outra é guardada como backup${window.IS_DESKTOP ? ' na pasta de backups' : ' neste navegador'}.</p>
           <div class="conflict-box">
-            <div><b>💻 Este dispositivo</b><small>${esc(countOf(S.data))}</small></div>
-            <div><b>☁ Nuvem</b><small>${esc(countOf(srv.data))}</small></div>
+            <div><b>${Icon('cpu', 14)} Este dispositivo</b><small>${esc(countOf(S.data))}</small></div>
+            <div><b>${Icon('database', 14)} Nuvem</b><small>${esc(countOf(srv.data))}</small></div>
           </div>`,
         footer: `<button class="btn" data-local>Manter a deste dispositivo</button><button class="btn btn-primary" data-cloud>Usar a da nuvem</button>`,
         onMount(el, modal) {
@@ -288,17 +288,17 @@
       if (!el) return;
       const ago = cfg.lastSync ? ` (${relTime(cfg.lastSync)})` : '';
       const map = {
-        off: window.IS_DESKTOP ? ['☁', 'Nuvem desativada', 'muted'] : ['🔒', 'Desconectado', 'muted'],
-        syncing: ['⟳', 'Sincronizando…', 'muted'],
-        ok: ['☁', 'Sincronizado' + ago, 'good'],
-        offline: ['⚠', cfg.dirty ? 'Offline · alterações guardadas aqui' : 'Offline', 'warn'],
-        error: ['⚠', 'Erro ao sincronizar', 'bad'],
-        conflict: ['⚠', 'Conflito · clique para resolver', 'bad'],
-        auth: ['🔒', 'Entre novamente na nuvem', 'bad'],
+        off: window.IS_DESKTOP ? ['unlink', 'Nuvem desativada', 'muted'] : ['lock', 'Desconectado', 'muted'],
+        syncing: ['refresh-cw', 'Sincronizando…', 'muted'],
+        ok: ['database', 'Sincronizado' + ago, 'good'],
+        offline: ['alert-triangle', cfg.dirty ? 'Offline · alterações guardadas aqui' : 'Offline', 'warn'],
+        error: ['alert-triangle', 'Erro ao sincronizar', 'bad'],
+        conflict: ['alert-triangle', 'Conflito · clique para resolver', 'bad'],
+        auth: ['lock', 'Entre novamente na nuvem', 'bad'],
       };
       const [icon, text, cls] = map[status] || map.off;
       el.className = 'sync-status sync-' + cls;
-      el.innerHTML = `<span>${icon}</span><span>${esc(text)}</span>`;
+      el.innerHTML = `<span class="sync-ico ${status === 'syncing' ? 'girando' : ''}">${Icon(icon, 14)}</span><span>${esc(text)}</span>`;
       el.title = lastError || (cfg.url ? 'Nuvem: ' + cfg.url : 'Clique para configurar a sincronização');
     },
 
@@ -311,7 +311,7 @@
         wrap.className = 'login-screen';
         wrap.innerHTML = `
           <form class="login-card" autocomplete="on">
-            <div class="logo logo-lg">R$</div>
+            <div class="brand-mark logo-lg">${Icon('wallet', 28)}</div>
             <h1>Finanças Pessoais</h1>
             <p class="muted">Entre com a senha definida na Vercel (APP_PASSWORD).</p>
             ${message ? `<p class="login-msg">${esc(message)}</p>` : ''}

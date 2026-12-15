@@ -1,46 +1,66 @@
 <!DOCTYPE html>
-<html lang="pt-BR" data-theme="dark">
+<html lang="pt-BR" data-theme="light">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0d0d0d">
+  <meta name="theme-color" content="#f6f7f9">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon.png">
   <link rel="apple-touch-icon" href="icon.png">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https: http://localhost:* http://127.0.0.1:*; manifest-src 'self';">
   <title>Finanças Pessoais</title>
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="vendor/mongarde/styles.css">
+  <link rel="stylesheet" href="vendor/mongarde/kit.css">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div id="app">
-    <aside class="sidebar">
-      <div class="brand">
-        <div class="logo">R$</div>
-        <div><b>Finanças</b><small>Pessoais</small></div>
-      </div>
-      <button class="btn btn-primary btn-block" id="quickAdd" title="Novo lançamento (Ctrl+N)">+ Novo lançamento</button>
-      <nav id="nav"></nav>
-      <button class="sync-status" id="syncStatus" type="button"></button>
-      <div class="side-foot">
-        <div class="side-balance" id="sideBalance"></div>
-        <div class="row-inline">
-          <button class="icon-btn" id="toggleHide" title="Ocultar valores">👁</button>
-          <button class="icon-btn" id="toggleTheme" title="Alternar tema claro/escuro">◐</button>
+  <!-- Visual: estilo de Matheus Mongarde (ZapFlow OS, MIT) · ícones Lucide (ISC) -->
+  <div class="app-shell" id="app">
+    <button type="button" class="menu-fundo" id="menuFundo" aria-label="Fechar menu"></button>
+    <div class="sidebar-wrap">
+      <button class="sb-mid-toggle" id="sbToggle" type="button" aria-label="Recolher barra lateral"><span data-ico="chevron-left" data-size="15"></span></button>
+      <aside class="sidebar" aria-label="Navegação principal">
+        <div class="brand-bar"><div class="brand-left">
+          <span class="brand-mark"><span data-ico="wallet" data-size="20"></span></span>
+          <div class="menu-txt" style="min-width:0"><div class="brand-sub">Controle pessoal</div><div class="brand-word">Finanças</div></div>
+        </div></div>
+        <nav class="nav-list" id="nav" aria-label="Menu principal"></nav>
+        <div class="sb-foot">
+          <button class="sync-status" id="syncStatus" type="button"></button>
+          <div class="side-balance menu-txt" id="sideBalance"></div>
         </div>
-      </div>
-    </aside>
-    <main>
-      <header class="topbar"><button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu">☰</button><h1 id="viewTitle"></h1></header>
-      <section id="view"></section>
+      </aside>
+    </div>
+    <main class="main-area">
+      <header class="moldura">
+        <div class="topbar-left">
+          <button type="button" class="topbar-menu-btn" id="menuBtn" aria-label="Abrir menu"><span data-ico="menu" data-size="18"></span><span class="topbar-menu-ponto" id="menuDot" hidden></span></button>
+          <h1 class="titulo-tela" id="viewTitle"></h1>
+          <span class="topbar-pill-date"><span data-ico="calendar" data-size="12"></span> <span id="todayPill"></span></span>
+        </div>
+        <div class="topbar-theme-pill" role="group" aria-label="Alternar tema">
+          <button class="topbar-theme-btn" type="button" data-tema="dark" aria-label="Tema escuro" title="Tema escuro"><span data-ico="moon" data-size="14"></span></button>
+          <button class="topbar-theme-btn" type="button" data-tema="light" aria-label="Tema claro" title="Tema claro"><span data-ico="sun" data-size="14"></span></button>
+        </div>
+        <div class="moldura-acoes">
+          <button class="topbar-circle-btn" type="button" id="toggleHide" title="Ocultar valores (Ctrl+H)" aria-label="Ocultar valores"><span data-ico="eye" data-size="15"></span></button>
+          <button class="topbar-circle-btn" type="button" id="topSync" title="Sincronizar agora" aria-label="Sincronizar"><span data-ico="refresh-cw" data-size="15"></span></button>
+          <button class="topbar-circle-btn" type="button" id="topReports" title="Relatórios" aria-label="Relatórios"><span data-ico="printer" data-size="15"></span></button>
+          <button class="topbar-circle-btn" type="button" id="topSettings" title="Configurações" aria-label="Configurações"><span data-ico="settings" data-size="15"></span></button>
+          <button class="btn btn-acao top-novo" type="button" id="quickAdd" title="Novo lançamento (Ctrl+N)"><span data-ico="plus" data-size="15"></span> <span class="top-novo-txt">Novo lançamento</span></button>
+        </div>
+      </header>
+      <section id="view" class="miolo"></section>
     </main>
-    <div class="nav-backdrop" id="navBackdrop"></div>
-    <button class="fab" id="fab" aria-label="Novo lançamento">+</button>
+    <button class="fab" id="fab" aria-label="Novo lançamento"><span data-ico="plus" data-size="26"></span></button>
   </div>
   <div id="modalRoot"></div>
   <div id="toasts"></div>
 
   <script src="lib/chart.umd.min.js"></script>
   <script src="js/util.js"></script>
+  <script src="js/icons.js"></script>
   <script src="js/platform-web.js"></script>
   <script src="js/store.js"></script>
   <script src="js/invest-store.js"></script>

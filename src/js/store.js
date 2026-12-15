@@ -39,7 +39,7 @@
       version: 1,
       createdAt: new Date().toISOString(),
       settings: {
-        theme: 'dark',
+        theme: 'light',
         userName: '',
         weekStart: 0, // 0 = domingo, 1 = segunda
         hideValues: false,
@@ -163,12 +163,17 @@
     cards(includeArchived) {
       return S.data.cards.filter((c) => includeArchived || !c.archived);
     },
+    // Nome para listas de texto (<select>): ícones Lucide não aparecem; emojis antigos sim
+    catText(c) {
+      if (!c) return 'Sem categoria';
+      return c.icon && !Icon.has(c.icon) && !Icon.fromEmoji(c.icon) ? `${c.icon} ${c.name}` : c.name;
+    },
     catLabel(id) {
       const c = S.cat(id);
-      return c ? `${c.icon || ''} ${c.name}`.trim() : 'Sem categoria';
+      return c ? c.name : 'Sem categoria';
     },
     sourceLabel(t) {
-      if (t.cardId) { const c = S.card(t.cardId); return c ? '💳 ' + c.name : 'Cartão removido'; }
+      if (t.cardId) { const c = S.card(t.cardId); return c ? 'Cartão ' + c.name : 'Cartão removido'; }
       const a = S.acc(t.accountId);
       return a ? a.name : '—';
     },

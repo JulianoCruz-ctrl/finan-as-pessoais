@@ -3,19 +3,27 @@
   const { D, M, esc } = U;
 
   const NAV = [
-    { id: 'dashboard', icon: '◧', label: 'Painel' },
-    { id: 'transactions', icon: '☰', label: 'Lançamentos' },
-    { id: 'agenda', icon: '📅', label: 'Contas a pagar' },
-    { id: 'accounts', icon: '🏦', label: 'Contas' },
-    { id: 'cards', icon: '💳', label: 'Cartões' },
-    { id: 'investments', icon: '📈', label: 'Investimentos' },
-    { id: 'recurrings', icon: '🔁', label: 'Fixos e salário' },
-    { id: 'budgets', icon: '🎯', label: 'Orçamentos' },
-    { id: 'goals', icon: '🐷', label: 'Metas' },
-    { id: 'reports', icon: '📊', label: 'Relatórios' },
-    { id: 'categories', icon: '🏷️', label: 'Categorias' },
-    { id: 'settings', icon: '⚙', label: 'Configurações' },
+    { sec: 'Dia a dia' },
+    { id: 'dashboard', icon: 'layout-dashboard', label: 'Painel' },
+    { id: 'transactions', icon: 'list', label: 'Lançamentos' },
+    { id: 'agenda', icon: 'calendar-clock', label: 'Contas a pagar' },
+    { sec: 'Dinheiro' },
+    { id: 'accounts', icon: 'landmark', label: 'Contas' },
+    { id: 'cards', icon: 'credit-card', label: 'Cartões' },
+    { id: 'investments', icon: 'trending-up', label: 'Investimentos' },
+    { sec: 'Planejamento' },
+    { id: 'recurrings', icon: 'repeat', label: 'Fixos e salário' },
+    { id: 'budgets', icon: 'target', label: 'Orçamentos' },
+    { id: 'goals', icon: 'piggy-bank', label: 'Metas' },
+    { sec: 'Análise e ajustes' },
+    { id: 'reports', icon: 'bar-chart-3', label: 'Relatórios' },
+    { id: 'categories', icon: 'tag', label: 'Categorias' },
+    { id: 'settings', icon: 'settings', label: 'Configurações' },
   ];
+  const VIEWS = NAV.filter((n) => n.id);
+  const shell = () => document.querySelector('.app-shell');
+  const lsGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
 
   const App = {
     current: 'dashboard',
@@ -56,30 +64,69 @@
     applyTheme() {
       const t = S.data.settings.theme;
       const dark = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      const theme = dark ? 'dark' : 'light';
+      document.documentElement.dataset.theme = theme;
+      document.querySelectorAll('[data-tema]').forEach((b) => b.classList.toggle('on', b.dataset.tema === theme));
+      const meta = document.querySelector('meta[name=theme-color]');
+      if (meta) meta.content = dark ? '#111215' : '#f6f7f9';
     },
 
     buildNav() {
       const nav = document.querySelector('#nav');
-      nav.innerHTML = NAV.map((n, i) => `<button class="nav-item" data-view="${n.id}" title="${n.label}${i < 9 ? ' (Ctrl+' + (i + 1) + ')' : ''}"><span class="nav-ico">${n.icon}</span><span>${n.label}</span><span class="nav-badge" id="badge-${n.id}"></span></button>`).join('');
+      let n = 0;
+      nav.innerHTML = NAV.map((it) => {
+        if (it.sec) return `<p class="sb-secao menu-txt">${esc(it.sec)}</p>`;
+        n++;
+        return `<button class="nav-item" type="button" data-view="${it.id}" title="${it.label}${n < 10 ? ' (Ctrl+' + n + ')' : ''}">
+          <span class="nav-item-left">${Icon(it.icon, 17)}<span class="menu-txt">${it.label}</span></span>
+          <span class="nav-badge-red" id="badge-${it.id}" hidden></span><span class="nav-badge-dot" id="dot-${it.id}" hidden></span></button>`;
+      }).join('');
       nav.addEventListener('click', (e) => {
         const b = e.target.closest('[data-view]');
         if (b) App.go(b.dataset.view);
       });
+      UI.iconify(document.querySelector('.app-shell'));
+      document.querySelector('#todayPill').textContent = `${D.parse(D.today()).d} de ${D.monthShort[D.parse(D.today()).m - 1]}.`;
       document.querySelector('#quickAdd').addEventListener('click', () => { App.closeMenu(); F.transaction(); });
       document.querySelector('#fab').addEventListener('click', () => F.transaction());
-      document.querySelector('#menuBtn').addEventListener('click', () => document.body.classList.toggle('nav-open'));
-      document.querySelector('#navBackdrop').addEventListener('click', App.closeMenu);
+      document.querySelector('#menuBtn').addEventListener('click', () => shell().classList.add('menu-aberto'));
+      document.querySelector('#menuFundo').addEventListener('click', App.closeMenu);
+      document.querySelector('#sbToggle').addEventListener('click', () => App.setMini(!shell().classList.contains('sidebar-mini')));
       document.querySelector('#syncStatus').addEventListener('click', () => {
+        App.closeMenu();
         if (Sync.enabled() && ['conflict', 'error', 'offline'].includes(Sync.status())) Sync.syncNow();
         else App.go('settings');
       });
       document.querySelector('#toggleHide').addEventListener('click', App.toggleHidden);
-      document.querySelector('#toggleTheme').addEventListener('click', () => {
-        S.data.settings.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.querySelector('#topSync').addEventListener('click', async () => {
+        if (!Sync.enabled()) { App.go('settings'); UI.toast('Conecte a nuvem em Configurações para sincronizar.'); return; }
+        await Sync.syncNow();
+        UI.toast(Sync.status() === 'ok' ? 'Sincronizado.' : Sync.lastError() || 'Não foi possível sincronizar.', { type: Sync.status() === 'ok' ? 'success' : 'warning' });
+      });
+      document.querySelector('#topReports').addEventListener('click', () => App.go('reports'));
+      document.querySelector('#topSettings').addEventListener('click', () => App.go('settings'));
+      document.querySelectorAll('[data-tema]').forEach((b) => b.addEventListener('click', () => {
+        S.data.settings.theme = b.dataset.tema;
         App.applyTheme();
         S.commit();
-      });
+      }));
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && shell().classList.contains('menu-aberto')) App.closeMenu(); });
+      App.setMini(lsGet('menu-mini') === '1');
+      // entrada animada do estilo (só no primeiro carregamento)
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        shell().classList.add('entra');
+        setTimeout(() => shell().classList.remove('entra'), 1500);
+      }
+    },
+
+    setMini(mini) {
+      shell().classList.toggle('sidebar-mini', mini);
+      document.querySelector('.sidebar').classList.toggle('mini', mini);
+      const b = document.querySelector('#sbToggle');
+      b.classList.toggle('virado', mini);
+      b.setAttribute('aria-label', mini ? 'Expandir barra lateral' : 'Recolher barra lateral');
+      lsSet('menu-mini', mini ? '1' : '');
+      setTimeout(() => window.dispatchEvent(new Event('resize')), 200); // gráficos se ajustam
     },
 
     toggleHidden() {
@@ -88,14 +135,14 @@
     },
 
     closeMenu() {
-      document.body.classList.remove('nav-open');
+      shell().classList.remove('menu-aberto');
     },
 
     go(view) {
       if (!Views[view]) return;
       App.closeMenu();
       App.current = view;
-      document.querySelector('#view').scrollTop = 0;
+      window.scrollTo(0, 0);
       App.render();
     },
 
@@ -106,20 +153,28 @@
         const v = Views[App.current];
         document.querySelectorAll('.nav-item').forEach((b) => b.classList.toggle('active', b.dataset.view === App.current));
         document.querySelector('#viewTitle').textContent = v.title;
-        document.querySelector('#toggleHide').textContent = M.hidden ? '🙈' : '👁';
-        document.querySelector('#toggleHide').title = M.hidden ? 'Mostrar valores (Ctrl+H)' : 'Ocultar valores (Ctrl+H)';
-        // badge de pendências atrasadas
+        const hide = document.querySelector('#toggleHide');
+        hide.innerHTML = Icon(M.hidden ? 'eye-off' : 'eye', 15);
+        hide.title = M.hidden ? 'Mostrar valores (Ctrl+H)' : 'Ocultar valores (Ctrl+H)';
+        hide.classList.toggle('on', M.hidden);
+        // contador de pendências atrasadas
         const late = S.pendingItems(D.addDays(D.today(), -1)).length;
-        const badge = document.querySelector('#badge-agenda');
-        badge.textContent = late || '';
-        badge.classList.toggle('show', late > 0);
+        for (const id of ['#badge-agenda', '#dot-agenda']) {
+          const b = document.querySelector(id);
+          b.textContent = late || '';
+          b.hidden = !late;
+        }
+        const dot = document.querySelector('#menuDot');
+        dot.textContent = late || '';
+        dot.hidden = !late;
         const sb = document.querySelector('#sideBalance');
         sb.innerHTML = S.accounts().length ? `<small>Saldo total</small><b class="${S.totalBalance() < 0 ? 'neg' : ''}">${M.fmt(S.totalBalance())}</b>` : '';
         const el = document.querySelector('#view');
-        const scroll = el.scrollTop;
+        const scroll = window.scrollY;
         Charts.destroyAll();
         await v.render(el);
-        el.scrollTop = scroll;
+        UI.iconify(el);
+        window.scrollTo(0, scroll);
       } catch (e) {
         console.error(e);
         document.querySelector('#view').innerHTML = `<div class="empty"><h3>Ops, algo deu errado nesta tela</h3><pre class="err">${esc(e.stack || e.message)}</pre></div>`;
@@ -147,7 +202,7 @@
         } else if (k === 'h') { e.preventDefault(); App.toggleHidden(); }
         else if (/^[1-9]$/.test(e.key) && !UI.hasModal()) {
           e.preventDefault();
-          const n = NAV[Number(e.key) - 1];
+          const n = VIEWS[Number(e.key) - 1];
           if (n) App.go(n.id);
         }
       });

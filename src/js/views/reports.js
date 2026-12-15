@@ -63,7 +63,7 @@
         const k = t.cardId ? 'card:' + t.cardId : t.accountId;
         bySrc.set(k, (bySrc.get(k) || 0) + t.amount);
       }
-      const srcList = [...bySrc.entries()].map(([k, v]) => ({ name: k?.startsWith('card:') ? '💳 ' + (S.card(k.slice(5))?.name || '?') : S.acc(k)?.name || '—', color: k?.startsWith('card:') ? S.card(k.slice(5))?.color : S.acc(k)?.color, v })).sort((a, b) => b.v - a.v);
+      const srcList = [...bySrc.entries()].map(([k, v]) => ({ name: k?.startsWith('card:') ? 'Cartão ' + (S.card(k.slice(5))?.name || '?') : S.acc(k)?.name || '—', color: k?.startsWith('card:') ? S.card(k.slice(5))?.color : S.acc(k)?.color, v })).sort((a, b) => b.v - a.v);
 
       // por dia da semana
       const wd = [0, 0, 0, 0, 0, 0, 0];
@@ -126,7 +126,7 @@
           <section class="panel">
             <div class="panel-head"><h3>Despesas por categoria</h3></div>
             ${folded.length ? `<div class="chart-box h-200"><canvas id="rCat"></canvas><div class="donut-center"><small>Total</small><b>${M.fmt(sm.expense)}</b></div></div>
-              <ul class="legend-list">${folded.map((f) => `<li><span class="sw" style="--c:${f.color}"></span><span class="ll-name">${esc(f.icon)} ${esc(f.label)}</span><span class="ll-val">${M.fmt(f.value)}</span><span class="ll-pct">${M.pct(sm.expense ? f.value / sm.expense : 0)}</span></li>`).join('')}</ul>` : UI.empty('🧾', 'Sem despesas', '')}
+              <ul class="legend-list">${folded.map((f) => `<li><span class="sw" style="--c:${f.color}"></span><span class="ll-name">${esc(f.label)}</span><span class="ll-val">${M.fmt(f.value)}</span><span class="ll-pct">${M.pct(sm.expense ? f.value / sm.expense : 0)}</span></li>`).join('')}</ul>` : UI.empty('🧾', 'Sem despesas', '')}
           </section>
 
           ${state.tab === 'month' || (state.tab === 'custom' && p.gran === 'day') ? `<section class="panel span-2 panel-fill">

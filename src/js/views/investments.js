@@ -82,7 +82,7 @@
           <section class="panel">
             <div class="panel-head"><h3>Alocação por tipo</h3></div>
             ${pf.alloc.length ? `<div class="chart-box h-180"><canvas id="chAlloc"></canvas><div class="donut-center"><small>Total</small><b>${M.fmt(pf.total)}</b></div></div>
-            <ul class="legend-list">${pf.alloc.map((a) => `<li><span class="sw" style="--c:${a.color}"></span><span class="ll-name">${a.icon} ${esc(a.label)}</span><span class="ll-val">${M.fmt(a.value)}</span><span class="ll-pct">${M.pct(pf.total ? a.value / pf.total : 0)}</span></li>`).join('')}</ul>` : UI.empty('📊', 'Sem valores', '')}
+            <ul class="legend-list">${pf.alloc.map((a) => `<li><span class="sw" style="--c:${a.color}"></span><span class="ll-name">${esc(a.label)}</span><span class="ll-val">${M.fmt(a.value)}</span><span class="ll-pct">${M.pct(pf.total ? a.value / pf.total : 0)}</span></li>`).join('')}</ul>` : UI.empty('📊', 'Sem valores', '')}
           </section>
         </div>
 
@@ -98,14 +98,14 @@
             <tbody>${rows.map((r) => {
               const t = S.INV_TYPES[r.inv.type] || S.INV_TYPES.outros;
               return `<tr data-inv="${r.inv.id}" class="li-click ${r.inv.archived ? 'inactive' : ''}">
-                <td><div class="inv-name"><span class="cat-dot" style="--c:${t.color}">${t.icon}</span><div><b>${esc(r.inv.name)}</b>
+                <td><div class="inv-name"><span class="cat-dot" style="--c:${t.color}">${Icon.any(t.icon, 15)}</span><div><b>${esc(r.inv.name)}</b>
                   <small class="muted">${[r.inv.institution, r.inv.rate, r.inv.maturity ? 'venc. ' + D.fmt(r.inv.maturity) : ''].filter(Boolean).map(esc).join(' · ')}</small></div></div></td>
                 <td class="muted">${esc(t.label)}</td>
                 <td class="ta-r nowrap">${M.fmt(r.invested)}</td>
                 <td class="ta-r nowrap"><b>${M.fmt(r.current)}</b></td>
                 <td class="ta-r nowrap">${gainHtml(r.gain, r.gainPct)}</td>
                 <td class="ta-r muted">${pf.total ? M.pct(r.current / pf.total) : '—'}</td>
-                <td class="nowrap ${r.stale ? 'warn-text' : 'muted'}">${r.valueDate ? D.relative(r.valueDate) : 'nunca'}${r.stale ? ' ⚠' : ''}</td>
+                <td class="nowrap ${r.stale ? 'warn-text' : 'muted'}">${r.valueDate ? D.relative(r.valueDate) : 'nunca'}${r.stale ? ' ' + Icon('alert-triangle', 13) : ''}</td>
                 <td class="w-act-lg"><div class="row-actions always">
                   <button class="btn btn-xs" data-buy="${r.inv.id}" title="Registrar novo aporte">+ Aporte</button>
                   <button class="btn btn-xs btn-ghost" data-val="${r.inv.id}" title="Atualizar valor atual">🔄 Valor</button>
@@ -114,7 +114,7 @@
             }).join('')}</tbody>
           </table>
         </section>
-        <p class="muted small mt">💡 Dica: ao registrar um aporte, marque "Debitar da conta" para o dinheiro sair automaticamente do saldo da sua conta (não conta como despesa). Atualize o valor atual pelo extrato da corretora ou do Tesouro Direto.</p>`;
+        <p class="muted small mt">${Icon('sparkles', 13)} Dica: ao registrar um aporte, marque "Debitar da conta" para o dinheiro sair automaticamente do saldo da sua conta (não conta como despesa). Atualize o valor atual pelo extrato da corretora ou do Tesouro Direto.</p>`;
 
       el.querySelector('#newInv').addEventListener('click', () => F.investment());
       el.querySelector('#bulkUpd').addEventListener('click', () => F.investBulkUpdate());
@@ -151,7 +151,7 @@
     const series = S.portfolioSeries(D.month(D.today()), months, inv.id);
     const reopen = () => openDetails(id);
     UI.modal({
-      title: `${t.icon} ${esc(inv.name)}`, wide: true, cls: 'modal-inv',
+      title: `${Icon.any(t.icon, 18)} ${esc(inv.name)}`, wide: true, cls: 'modal-inv',
       body: `
         <div class="inv-meta">
           <span class="pill pill-info">${esc(t.label)}</span>
@@ -177,7 +177,7 @@
         <div class="chart-box h-200"><canvas id="chInvOne"></canvas></div>
         <h4>Histórico de movimentações</h4>
         ${mv.length ? `<table class="table table-sm"><thead><tr><th>Data</th><th>Tipo</th><th class="ta-r">Valor</th><th class="ta-r">Qtd.</th><th class="ta-r">Preço unit.</th><th>Conta</th><th>Obs.</th><th></th></tr></thead><tbody>
-          ${mv.map((m) => `<tr><td class="nowrap">${D.fmt(m.date)}</td><td>${S.INV_KIND[m.kind].icon} ${S.INV_KIND[m.kind].label}</td>
+          ${mv.map((m) => `<tr><td class="nowrap">${D.fmt(m.date)}</td><td>${Icon.any(S.INV_KIND[m.kind].icon, 14)} ${S.INV_KIND[m.kind].label}</td>
             <td class="ta-r nowrap ${m.kind === 'sell' ? 'neg' : m.kind === 'income' ? 'pos' : ''}">${M.fmt(m.amount)}</td>
             <td class="ta-r">${m.quantity ? qtyFmt(m.quantity) : ''}</td><td class="ta-r">${m.unitPrice ? M.fmt(m.unitPrice) : ''}</td>
             <td class="muted">${m.accountId ? esc(S.acc(m.accountId)?.name || '') : ''}</td><td class="muted small">${esc(m.note || '')}</td>
@@ -241,7 +241,7 @@
   // ---------------- FORMULÁRIOS ----------------
   F.investment = function ({ id, after } = {}) {
     const inv = id ? S.inv(id) : { type: 'tesouro', name: '', institution: 'Tesouro Direto', rate: '', maturity: '', notes: '', title: 'Tesouro Selic', year: '' };
-    const typeOpts = Object.entries(S.INV_TYPES).map(([k, v]) => `<option value="${k}" ${inv.type === k ? 'selected' : ''}>${v.icon} ${v.label}</option>`).join('');
+    const typeOpts = Object.entries(S.INV_TYPES).map(([k, v]) => `<option value="${k}" ${inv.type === k ? 'selected' : ''}>${v.label}</option>`).join('');
     UI.modal({
       title: id ? 'Editar investimento' : 'Novo investimento', wide: true,
       body: `<form class="form" id="invForm" autocomplete="off">
@@ -321,7 +321,7 @@
       title: esc(inv.name),
       body: `<form class="form" id="mvForm" autocomplete="off">
         <div class="seg seg-type seg-4">
-          ${Object.entries(S.INV_KIND).map(([k, v]) => `<label><input type="radio" name="kind" value="${k}" ${k === kind ? 'checked' : ''}><span>${v.icon} ${k === 'value' ? 'Atualizar valor' : k === 'income' ? 'Rendimento' : v.label}</span></label>`).join('')}
+          ${Object.entries(S.INV_KIND).map(([k, v]) => `<label><input type="radio" name="kind" value="${k}" ${k === kind ? 'checked' : ''}><span>${Icon.any(v.icon, 14)} ${k === 'value' ? 'Atualizar valor' : k === 'income' ? 'Rendimento' : v.label}</span></label>`).join('')}
         </div>
         <p class="hint" id="mvHint"></p>
         <div class="grid-2">
@@ -406,7 +406,7 @@
         <p class="hint">Copie o valor bruto atual de cada investimento do extrato da corretora ou do site do Tesouro Direto. Deixe em branco o que não quiser atualizar.</p>
         <div class="field" style="max-width:220px"><label>Data da posição</label><input type="date" name="date" value="${D.today()}"></div>
         <table class="table table-sm"><thead><tr><th>Investimento</th><th class="ta-r">Valor registrado</th><th>Atualizado</th><th style="width:220px">Valor atual</th></tr></thead><tbody>
-        ${list.map((r) => `<tr><td>${S.INV_TYPES[r.inv.type]?.icon || ''} ${esc(r.inv.name)}</td><td class="ta-r">${M.fmt(r.current, { force: true })}</td>
+        ${list.map((r) => `<tr><td>${Icon.any(S.INV_TYPES[r.inv.type]?.icon, 14)} ${esc(r.inv.name)}</td><td class="ta-r">${M.fmt(r.current, { force: true })}</td>
           <td class="muted ${r.stale ? 'warn-text' : ''}">${r.valueDate ? D.fmt(r.valueDate) : 'nunca'}</td>
           <td>${F.moneyInput('v_' + r.inv.id, '')}</td></tr>`).join('')}
         </tbody></table>

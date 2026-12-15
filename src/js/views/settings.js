@@ -25,7 +25,7 @@
               <button class="btn" id="syncNow">⟳ Sincronizar agora</button>
               <button class="btn btn-danger-ghost" id="syncOff">${desk ? 'Desconectar da nuvem' : 'Sair deste navegador'}</button>
             </div>
-            ${desk ? '' : '<p class="muted small mt">📱 No celular: abra este mesmo endereço no navegador e use "Adicionar à tela inicial" para ter um ícone como um aplicativo.</p>'}`
+            ${desk ? '' : '<p class="muted small mt">' + Icon('smartphone', 13) + ' No celular: abra este mesmo endereço no navegador e use "Adicionar à tela inicial" para ter um ícone como um aplicativo.</p>'}`
         : `
             <p class="muted small">Conecte ao seu site na Vercel para usar os mesmos dados no computador, no navegador e no celular. Os dados continuam salvos também neste computador e funcionam sem internet.</p>
             <form class="form" id="syncForm" autocomplete="off">
